@@ -1,0 +1,9 @@
+.token
+.repo
+supabase/
+migrations/
+publicar.sh
+servir.js
+*.log
+.DS_Store
+*.bak-*

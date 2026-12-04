@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>SOU · Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- PAINEL DO INSTAGRAM (04/12/2026) — mesmo molde do painel do YouTube (YOUTUBE/painel).
+     Lê a função painel-instagram (Data Core) com o token ?k=. Só leitura: nada aqui liga, pausa ou envia. -->
+<style>
+:root{
+  --page:#f5f6f8; --surface:#ffffff; --surface-2:#f2f4f7;
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b;
+  --grid:#e5e8ee; --ring:rgba(15,23,42,.08);
+  --blue:#2563eb; --green:#15803d; --red:#dc2626; --amber:#b45309; --cyan:#009BBE; --ig:#c2257a;
+  --disp:"Bricolage Grotesque",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;min-height:100vh;position:relative}
+body::before{content:"";position:absolute;left:0;right:0;top:0;height:520px;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 380px at 85% -20%, rgba(194,37,122,.09), transparent 60%),
+             radial-gradient(700px 320px at -5% 0%, rgba(0,155,190,.07), transparent 55%)}
+.wrap{position:relative;z-index:1;max-width:1480px;margin:0 auto;padding:26px 30px 90px}
+@media(max-width:700px){.wrap{padding:18px 16px 70px}}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+.brand h1{font-family:var(--disp);font-weight:800;font-size:31px;letter-spacing:-.6px;line-height:1.02}
+.brand h1 em{font-style:normal;color:var(--ig)}
+.brand .sub{color:var(--muted);font-size:12.5px;margin-top:7px;letter-spacing:.2px;max-width:860px}
+.brand .sub b{color:var(--ink-2);font-weight:600}
+.stamp{text-align:right;font-size:12px;color:var(--muted)}
+.stamp .clock{font-family:var(--disp);font-weight:700;font-size:20px;color:var(--ink-2);letter-spacing:-.2px}
+.stamp b{color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:20px 22px;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.04);margin-bottom:12px}
+@media(max-width:700px){.card{padding:16px 14px}}
+.card h2{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:-.2px}
+.card .hint{color:var(--muted);font-size:12px;margin-top:3px;max-width:900px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.grid{display:grid;gap:12px;margin-bottom:12px}
+.g2{grid-template-columns:1fr 1fr}
+@media(max-width:1080px){.g2{grid-template-columns:1fr}}
+.grid .card{margin-bottom:0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.tools input[type=search]{border:1px solid var(--ring);border-radius:10px;padding:7px 10px;font:inherit;font-size:12.5px;background:var(--surface);color:var(--ink-2);min-width:200px;max-width:100%}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--ring);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.tabs button{border:1px solid var(--ring);background:var(--surface);border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;font-size:13px;color:var(--ink-2);cursor:pointer}
+.tabs button.on{background:var(--ig);border-color:var(--ig);color:#fff}
+.rail{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.cd{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:9px 14px;display:flex;align-items:baseline;gap:8px}
+.cd .n{font-family:var(--disp);font-weight:800;font-size:21px;color:var(--ink);letter-spacing:-.4px}
+.cd .l{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.alerts{display:grid;gap:8px}
+.al{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:11px;background:var(--surface-2);font-size:13px;color:var(--ink-2)}
+.al .ic{font-size:16px;line-height:1.2}
+.al b{color:var(--ink)}
+.al.bad{background:rgba(220,38,38,.07)} .al.warn{background:rgba(180,83,9,.08)} .al.ok{background:rgba(21,128,61,.07)} .al.info{background:rgba(37,99,235,.06)}
+.rs-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rs{width:100%;border-collapse:collapse;font-size:12.5px}
+.rs.wide{min-width:1180px}
+.rs th{text-align:right;color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:6px 6px;border-bottom:1px solid var(--grid);vertical-align:bottom;line-height:1.25;white-space:nowrap}
+.rs th.l,.rs td.l{text-align:left}
+.rs th.sortable{cursor:pointer} .rs th.sorted{color:var(--ig)}
+.rs th.grp{border-left:1px solid var(--grid)} .rs td.grp{border-left:1px solid var(--grid)}
+.rs td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums;vertical-align:top}
+.rs tr:hover td{background:rgba(15,23,42,.02)}
+.rs td.tit{max-width:380px;min-width:250px}
+.pt{display:flex;gap:10px;align-items:flex-start}
+.pt img,.pt .noimg{width:44px;height:58px;object-fit:cover;border-radius:7px;background:var(--grid);flex:0 0 44px;display:block}
+.pt a{color:var(--ink);text-decoration:none;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pt a:hover{text-decoration:underline}
+.pt .dt{font-size:11px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:5px;margin:3px 4px 0 0;background:var(--surface-2);color:var(--muted);text-transform:uppercase}
+.tag.reel{background:rgba(194,37,122,.1);color:var(--ig)} .tag.feed{background:rgba(37,99,235,.1);color:var(--blue)}
+.tag.isca{background:rgba(21,128,61,.12);color:var(--green)} .tag.off{background:rgba(100,116,139,.14);color:var(--muted)}
+.mut{color:var(--muted)} .good{color:var(--green);font-weight:700} .bad{color:var(--red);font-weight:700}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.pill.on{background:rgba(21,128,61,.1);color:var(--green)} .pill.off{background:rgba(100,116,139,.12);color:var(--muted)} .pill.warn{background:rgba(180,83,9,.1);color:var(--amber)}
+.fun{display:grid;gap:7px}
+.fl{display:grid;grid-template-columns:minmax(120px,190px) 1fr 150px;gap:10px;align-items:center;font-size:13px}
+.fl .lab{color:var(--ink-2);font-weight:600}
+.fl .bar{height:16px;border-radius:0 6px 6px 0;background:var(--ig);min-width:2px}
+.fl .bar.s2{background:var(--cyan)} .fl .bar.s3{background:var(--green)}
+.fl .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.fl .val b{font-family:var(--disp);font-size:16px;color:var(--ink)}
+@media(max-width:700px){.fl{grid-template-columns:110px 1fr 96px}}
+.regra{border:1px solid var(--ring);border-radius:12px;padding:14px 16px;background:var(--surface)}
+.regra h3{font-size:14.5px;font-weight:700;line-height:1.35}
+.regra p{font-size:12.8px;color:var(--ink-2);margin-top:6px;white-space:pre-line}
+.regra .meta{font-size:11.5px;color:var(--muted);margin-top:8px}
+.regra .meta a{color:var(--ig);text-decoration:none;font-weight:600}
+.st{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:6px;letter-spacing:.03em}
+.st.hipotese{background:rgba(234,179,8,.15);color:#8a6100} .st.confirmada{background:rgba(21,128,61,.12);color:var(--green)} .st.derrubada{background:rgba(220,38,38,.1);color:var(--red)}
+.regras{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:1080px){.regras{grid-template-columns:1fr}}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.err{padding:30px;text-align:center;color:var(--red);font-weight:600}
+code{font-size:11.5px;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+.kv2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv2 div{background:var(--surface-2);border-radius:10px;padding:9px 12px}
+.kv2 span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kv2 b{font-family:var(--disp);font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Instagram <em>@deltafabiosilva</em></h1>
+      <div class="sub">Postagens, iscas por direct e o caminho de cada postagem até o lead com <b>ensino superior</b>, o grupo e a matrícula.</div>
+    </div>
+    <div class="stamp"><div class="clock" id="clock">--:--</div><div id="stamp">carregando…</div></div>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <div id="app"><div class="empty">Carregando o painel…</div></div>
+</div>
+<script>
+const API = "https://dqpxugdhlgafvddavzzp.supabase.co/functions/v1/painel-instagram";
+const qs = new URLSearchParams(location.search);
+const K = qs.get("k") || "";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const n = (v) => (v == null ? "–" : Number(v).toLocaleString("pt-BR"));
+const pct = (a, b) => (b ? Math.round((100 * (a || 0)) / b) + "%" : "–");
+const brl = (v) => "R$ " + Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+const TZ = "America/Manaus";
+const dh = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
+const hm = (iso) => iso ? new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) : "–";
+const minAtras = (iso) => iso ? Math.round((Date.now() - new Date(iso).getTime()) / 60000) : null;
+const dias = (iso) => iso ? (Date.now() - new Date(iso).getTime()) / 86400000 : 1e9;
+const titulo = (p) => { const t = String(p.legenda || "").split("\n")[0].trim(); return t ? (t.length > 90 ? t.slice(0, 88) + "…" : t) : "(sem legenda)"; };
+
+let D = null, aba = localStorage.getItem("ig_aba") || "placar";
+let fTipo = "todas", fDias = 30, fBusca = "", ord = { c: "superior", d: -1 };
+const ABAS = [["placar", "Placar"], ["postagens", "Postagens"], ["iscas", "Iscas"], ["aprendizados", "Aprendizados"]];
+
+function tabs() {
+  $("tabs").innerHTML = ABAS.map(([id, t]) => `<button class="${aba === id ? "on" : ""}" data-a="${id}">${t}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { aba = b.dataset.a; localStorage.setItem("ig_aba", aba); render(); });
+}
+
+function somaIscas(ps) {
+  const z = { com_palavra: 0, directs: 0, erros: 0, pendentes: 0, cadastros: 0, superior: 0, medio: 0, baixaram: 0, no_grupo: 0, entraram_depois: 0, utilidade_enviada: 0, utilidade_controle: 0, matriculas: 0, valor: 0 };
+  ps.forEach((p) => Object.keys(z).forEach((k) => { z[k] += Number(p[k] || 0); }));
+  return z;
+}
+
+function alertas() {
+  const a = [], m = D.motor || {}, P = D.postagens || [];
+  const ativas = P.filter((p) => p.isca_codigo && p.isca_ativa);
+  const s = somaIscas(P.filter((p) => p.isca_codigo));
+  if (ativas.length && !m.ligado) a.push(["bad", "⛔", `<b>O motor está desligado</b> e há ${ativas.length} postagem(ns) com isca ativa. Ninguém está recebendo o direct.`]);
+  if (ativas.length && m.ligado && m.simular) a.push(["warn", "🧪", "<b>O motor está em simulação:</b> registra quem receberia, mas não envia."]);
+  const uc = minAtras(m.ultimo_ciclo);
+  if (ativas.length && m.ligado && uc != null && uc > 5) a.push(["bad", "⏱️", `<b>O motor não roda há ${uc} minutos.</b> O normal é um ciclo por minuto.`]);
+  if (m.pausa_ate && new Date(m.pausa_ate).getTime() > Date.now())
+    a.push(["warn", "🚦", `<b>Envio em pausa até ${hm(m.pausa_ate)}</b> por limite de chamadas da Meta. ${n(s.pendentes)} pessoa(s) na fila recebem quando liberar.` +
+      (m.uso_app ? ` Uso do limite: ${n(Math.max(m.uso_app.call_count || 0, m.uso_app.total_time || 0, m.uso_app.total_cputime || 0))}%.` : "")]);
+  // chave do login do Instagram (a que faz o envio): vale 60 dias e renova sozinha toda semana; aqui só aparece quando algo falha
+  const RISCO = " <b>Risco:</b> sem essa chave o envio cai de até 750 para cerca de 35 directs por hora, a resposta pública praticamente para e, numa postagem movimentada, quem ficar mais de 7 dias na fila perde o direct.";
+  const COMO = " Para trocar, peça na conversa: “trocar a chave do Instagram”.";
+  const ch = D.chave;
+  if (ativas.length || ch) {
+    const dr = ch && ch.expira_em ? Math.floor((new Date(ch.expira_em).getTime() - Date.now()) / 86400000) : null;
+    if (!ch) a.push(["bad", "🔑", "<b>A chave de envio do Instagram não está cadastrada.</b>" + RISCO + COMO]);
+    else if (dr != null && dr < 0) a.push(["bad", "🔑", `<b>A chave de envio do Instagram venceu em ${dh(ch.expira_em)}.</b> O envio já está no caminho lento.` + RISCO + COMO]);
+    else if (ch.recusada_em) a.push(["bad", "🔑", `<b>A Meta recusou a chave de envio do Instagram</b> às ${dh(ch.recusada_em)} (${esc(ch.recusada_motivo || "sem detalhe")}). O envio já está no caminho lento.` + RISCO + COMO]);
+    else if (dr != null && dr < 15) a.push([dr < 5 ? "bad" : "warn", "🔑", `<b>A chave de envio do Instagram vence em ${n(dr)} dia(s)</b> (${dh(ch.expira_em)}) e a renovação automática não aconteceu.` + RISCO + COMO]);
+    else if (ch.renovacao_erro) a.push(["warn", "🔑", `<b>A renovação automática da chave de envio falhou</b> às ${dh(ch.renovacao_erro_em)} (${esc(ch.renovacao_erro)}). A chave ainda vale por ${n(dr)} dia(s) e a renovação é tentada de novo a cada hora.` + RISCO + COMO]);
+  }
+  if (s.erros) a.push(["bad", "✉️", `<b>${n(s.erros)} direct(s) com erro definitivo.</b> Essas pessoas comentaram a palavra e não receberam.`]);
+  if (s.pendentes > 20) a.push(["warn", "⏳", `<b>${n(s.pendentes)} directs na fila.</b> O motor envia até ${n(m.max_por_tick)} por minuto.`]);
+  ativas.forEach((p) => {
+    if ((p.directs || 0) >= 30 && (p.cadastros || 0) / p.directs < 0.15)
+      a.push(["warn", "📄", `<b>A página está segurando pouca gente</b> em “${esc(titulo(p))}”: ${n(p.cadastros)} cadastros para ${n(p.directs)} directs (${pct(p.cadastros, p.directs)}).`]);
+    if ((p.superior || 0) >= 10 && (p.no_grupo || 0) / p.superior < 0.5)
+      a.push(["warn", "👥", `<b>Menos da metade do ensino superior está no grupo</b> em “${esc(titulo(p))}”: ${n(p.no_grupo)} de ${n(p.superior)}.`]);
+  });
+  (D.iscas || []).forEach((i) => {
+    const u = i.utilidade || {};
+    if (i.ativa && u.modo && u.modo !== "enviar") a.push(["info", "💬", `A utilidade da isca <b>${esc(i.codigo)}</b> está em modo <b>${esc(u.modo)}</b>: quem não entra no grupo não recebe a mensagem.`]);
+  });
+  const col = minAtras(D.coletado_em);
+  if (col == null) a.push(["warn", "📥", "<b>A coleta das postagens ainda não rodou.</b>"]);
+  else if (col > 180) a.push(["warn", "📥", `<b>A coleta está atrasada:</b> última há ${Math.round(col / 60)} horas (o normal é de hora em hora).`]);
+  if (!a.length) a.push(["ok", "✅", "Nada pede ação agora. Motor rodando, sem erro de envio e coleta em dia."]);
+  return `<div class="alerts">${a.map(([c, i, t]) => `<div class="al ${c}"><span class="ic">${i}</span><span>${t}</span></div>`).join("")}</div>`;
+}
+
+function funil(s) {
+  const linhas = [
+    ["Comentaram a palavra", s.com_palavra, "", null],
+    ["Receberam o direct", s.directs, "", s.com_palavra],
+    ["Cadastraram na página", s.cadastros, "s2", s.directs],
+    ["Ensino superior", s.superior, "s2", s.cadastros],
+    ["Baixaram a isca", s.baixaram, "s2", s.cadastros],
+    ["Estão no grupo", s.no_grupo, "s3", s.superior],
+    ["Entraram depois do cadastro", s.entraram_depois, "s3", s.superior],
+    ["Matrículas", s.matriculas, "s3", s.superior],
+  ];
+  const max = Math.max(1, ...linhas.map((l) => l[1] || 0));
+  return `<div class="fun">${linhas.map(([lab, v, c, base]) =>
+    `<div class="fl"><span class="lab">${lab}</span><span><span class="bar ${c}" style="display:block;width:${Math.max(0.5, (100 * (v || 0)) / max)}%"></span></span><span class="val"><b>${n(v)}</b>${base != null ? ` <span class="mut">· ${pct(v, base)}</span>` : ""}</span></div>`).join("")}</div>`;
+}
+
+function placar() {
+  const P = D.postagens || [], com = P.filter((p) => p.isca_codigo), s = somaIscas(com);
+  const p30 = P.filter((p) => dias(p.publicada_em) <= 30);
+  const dd = (D.conta || {}).dias || [];
+  const varSeg = dd.length > 1 ? dd[dd.length - 1].seguidores - dd[0].seguidores : null;
+  const rail = [
+    [n((D.conta || {}).seguidores), "seguidores" + (varSeg != null ? ` (${varSeg >= 0 ? "+" : ""}${n(varSeg)} em ${dd.length} d)` : "")],
+    [n(p30.length), "postagens em 30 dias"], [n(com.length), "com isca"],
+    [n(s.directs), "directs enviados"], [n(s.cadastros), "cadastros"], [n(s.superior), "ensino superior"],
+    [n(s.no_grupo), "no grupo"], [n(s.matriculas), "matrículas"],
+  ].map(([a, b]) => `<div class="cd"><span class="n">${a}</span><span class="l">${b}</span></div>`).join("");
+  const rank = [...P].filter((p) => (p.superior || 0) > 0).sort((a, b) => (b.superior || 0) - (a.superior || 0)).slice(0, 5);
+  const alc = [...p30].sort((a, b) => (b.alcance || 0) - (a.alcance || 0)).slice(0, 5);
+  const linha = (p, extra) => `<tr><td class="l tit">${celPost(p)}</td>${extra}</tr>`;
+  const bio = D.bio_30d || {};
+  return `
+  <div class="rail">${rail}</div>
+  <div class="card"><div class="card-head"><div><h2>O que pede ação agora</h2><div class="hint">O painel só mostra. Para ligar, pausar ou mudar algo, peça na conversa.</div></div>
+    <div class="hint">Motor: <span class="pill ${D.motor && D.motor.ligado ? (D.motor.simular ? "warn" : "on") : "off"}">${D.motor && D.motor.ligado ? (D.motor.simular ? "simulação" : "ligado") : "desligado"}</span> · último ciclo ${hm((D.motor || {}).ultimo_ciclo)}${D.chave && D.chave.expira_em ? ` · chave de envio válida até ${new Date(D.chave.expira_em).toLocaleDateString("pt-BR", { timeZone: TZ })} (renova sozinha)` : ""}</div></div>${alertas()}</div>
+  <div class="grid g2">
+    <div class="card"><div class="card-head"><div><h2>Funil das iscas</h2><div class="hint">Soma de todas as postagens com isca. O percentual é sobre a etapa de referência (direct sobre comentário, cadastro sobre direct, superior sobre cadastro, grupo sobre superior).</div></div></div>
+      ${com.length ? funil(s) : `<div class="empty">Nenhuma postagem com isca ainda.</div>`}
+      <div class="kv2"><div><span>Utilidade enviada</span><b>${n(s.utilidade_enviada)}</b></div><div><span>Grupo de controle</span><b>${n(s.utilidade_controle)}</b></div><div><span>Ensino médio</span><b>${n(s.medio)}</b></div><div><span>Valor em matrículas</span><b>${brl(s.valor)}</b></div></div>
+    </div>
+    <div class="card"><div class="card-head"><div><h2>Postagens que mais trazem ensino superior</h2><div class="hint">Cadastros com superior cursando, completo ou pós, por postagem de origem.</div></div></div>
+      ${rank.length ? `<div class="rs-wrap"><table class="rs"><thead><tr><th class="l">Postagem</th><th>Superior</th><th>Cadastros</th><th>No grupo</th><th>Matrículas</th></tr></thead><tbody>${rank.map((p) => linha(p, `<td class="good">${n(p.superior)}</td><td>${n(p.cadastros)}</td><td>${n(p.no_grupo)}</td><td>${n(p.matriculas)}</td>`)).join("")}</tbody></table></div>` : `<div class="empty">Ainda não há cadastro com origem em postagem.</div>`}
+      <div class="hint" style="margin-top:12px">Para comparar: pelo link da bio e outros caminhos do Instagram orgânico, nos últimos 30 dias, entraram <b>${n(bio.cadastros)}</b> cadastros (<b>${n(bio.superior)}</b> com superior), sem leitura de qual postagem trouxe.</div>
+    </div>
+  </div>
+  <div class="card"><div class="card-head"><div><h2>Maior alcance em 30 dias</h2><div class="hint">Onde um comando de isca teria mais gente vendo.</div></div></div>
+    <div class="rs-wrap"><table class="rs"><thead><tr><th class="l">Postagem</th><th>Alcance</th><th>Visualizações</th><th>Comentários</th><th>Salvos</th><th>Compart.</th></tr></thead><tbody>${alc.map((p) => linha(p, `<td>${n(p.alcance)}</td><td>${n(p.visualizacoes)}</td><td>${n(p.comentarios)}</td><td>${n(p.salvos)}</td><td>${n(p.compart)}</td>`)).join("") || `<tr><td class="empty" colspan="6">Sem postagens coletadas.</td></tr>`}</tbody></table></div>
+  </div>`;
+}
+
+function celPost(p) {
+  const img = p.thumb_url ? `<img loading="lazy" src="${esc(p.thumb_url)}" alt="" onerror="this.outerHTML='<span class=noimg></span>'">` : `<span class="noimg"></span>`;
+  const tags = `<span class="tag ${p.tipo === "REELS" ? "reel" : "feed"}">${p.tipo === "REELS" ? "Reel" : (p.formato === "CAROUSEL_ALBUM" ? "Carrossel" : "Feed")}</span>` +
+    (p.isca_codigo ? `<span class="tag ${p.isca_ativa ? "isca" : "off"}">isca ${esc(p.palavra_exibe || (p.palavras || [])[0] || "")}${p.isca_ativa ? "" : " · parada"}</span>` : "");
+  return `<div class="pt">${img}<div><a href="${esc(p.permalink || "#")}" target="_blank" rel="noopener">${esc(titulo(p))}</a><div class="dt">${dh(p.publicada_em)}</div>${tags}</div></div>`;
+}
+
+const COLS = [
+  ["alcance", "Alcance"], ["visualizacoes", "Visual."], ["curtidas", "Curtidas"], ["comentarios", "Coment."], ["salvos", "Salvos"], ["compart", "Compart."], ["tempo", "Tempo médio"],
+  ["com_palavra", "Com a palavra", 1], ["directs", "Directs"], ["cadastros", "Cadastros"], ["superior", "Superior"], ["psup", "% sup."], ["no_grupo", "No grupo"], ["matriculas", "Matríc."],
+];
+const val = (p, c) => c === "tempo" ? (p.tempo_medio_ms || 0) : c === "psup" ? (p.cadastros ? (p.superior || 0) / p.cadastros : -1) : c === "publicada_em" ? new Date(p.publicada_em || 0).getTime() : Number(p[c] || 0);
+
+function postagens() {
+  let P = (D.postagens || []).filter((p) => dias(p.publicada_em) <= fDias);
+  if (fTipo === "reels") P = P.filter((p) => p.tipo === "REELS");
+  if (fTipo === "feed") P = P.filter((p) => p.tipo !== "REELS");
+  if (fTipo === "isca") P = P.filter((p) => p.isca_codigo);
+  if (fBusca) P = P.filter((p) => String(p.legenda || "").toLowerCase().includes(fBusca.toLowerCase()));
+  P = [...P].sort((a, b) => ord.d * (val(a, ord.c) - val(b, ord.c)) || (new Date(b.publicada_em) - new Date(a.publicada_em)));
+  const th = `<th class="l sortable ${ord.c === "publicada_em" ? "sorted" : ""}" data-c="publicada_em">Postagem</th>` +
+    COLS.map(([c, t, g]) => `<th class="sortable ${g ? "grp" : ""} ${ord.c === c ? "sorted" : ""}" data-c="${c}">${t}${ord.c === c ? (ord.d < 0 ? " ↓" : " ↑") : ""}</th>`).join("");
+  const td = (p) => COLS.map(([c, , g]) => {
+    let v;
+    if (c === "tempo") v = p.tempo_medio_ms ? (p.tempo_medio_ms / 1000).toFixed(1).replace(".", ",") + " s" : "–";
+    else if (c === "psup") v = p.cadastros ? pct(p.superior, p.cadastros) : "–";
+    else if (["com_palavra", "directs", "cadastros", "superior", "no_grupo", "matriculas"].includes(c) && !p.isca_codigo && !p.cadastros) v = `<span class="mut">–</span>`;
+    else v = n(p[c]);
+    return `<td class="${g ? "grp" : ""} ${c === "superior" && p.superior ? "good" : ""}">${v}</td>`;
+  }).join("");
+  return `
+  <div class="tools">
+    <input type="search" id="busca" placeholder="Buscar na legenda…" value="${esc(fBusca)}">
+    <div class="seg" id="seg-tipo">${[["todas", "Todas"], ["reels", "Reels"], ["feed", "Feed"], ["isca", "Com isca"]].map(([v, t]) => `<button class="${fTipo === v ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
+    <div class="seg" id="seg-dias">${[[7, "7 dias"], [30, "30 dias"], [120, "120 dias"]].map(([v, t]) => `<button class="${fDias === v ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
+    <span class="hint mut">${n(P.length)} postagens · clique no título da coluna para ordenar</span>
+  </div>
+  <div class="card"><div class="rs-wrap"><table class="rs wide"><thead><tr>${th}</tr></thead><tbody>
+    ${P.map((p) => `<tr><td class="l tit">${celPost(p)}</td>${td(p)}</tr>`).join("") || `<tr><td class="empty" colspan="${COLS.length + 1}">Nenhuma postagem neste filtro.</td></tr>`}
+  </tbody></table></div>
+  <div class="hint" style="margin-top:10px">Métricas do Instagram coletadas de hora em hora (stories ainda não entram). As colunas à direita só existem para postagens com isca: o cadastro chega marcado com o código da postagem que mandou o direct.</div></div>`;
+}
+
+function iscas() {
+  const I = D.iscas || [];
+  if (!I.length) return `<div class="card"><div class="empty">Nenhuma isca cadastrada.</div></div>`;
+  return I.map((i) => {
+    const ps = (D.postagens || []).filter((p) => p.isca_codigo === i.codigo), s = somaIscas(ps), u = i.utilidade || {};
+    return `<div class="card"><div class="card-head"><div><h2>${esc(i.nome)}</h2>
+      <div class="hint">${esc(i.concurso)} · palavra <b>${esc(i.palavra_exibe || (i.palavras || [])[0] || "").toUpperCase()}</b> · agente <code>${esc(i.agente || "–")}</code> · código <code>${esc(i.codigo)}</code></div></div>
+      <div><span class="pill ${i.ativa ? "on" : "off"}">${i.ativa ? "isca ativa" : "isca parada"}</span> <span class="pill ${u.modo === "enviar" ? "on" : "warn"}">utilidade: ${esc(u.modo || "sem fluxo")}</span></div></div>
+      ${funil(s)}
+      <div class="kv2"><div><span>Postagens</span><b>${n(ps.length)}</b></div><div><span>Erros de envio</span><b>${n(s.erros)}</b></div><div><span>Na fila</span><b>${n(s.pendentes)}</b></div><div><span>Utilidade enviada</span><b>${n(s.utilidade_enviada)}</b></div><div><span>Controle</span><b>${n(s.utilidade_controle)}</b></div><div><span>Ensino médio</span><b>${n(s.medio)}</b></div></div>
+      ${ps.length ? `<div class="rs-wrap" style="margin-top:14px"><table class="rs"><thead><tr><th class="l">Postagem</th><th>Alcance</th><th>Com a palavra</th><th>Directs</th><th>Espera média</th><th>Cadastros</th><th>Superior</th><th>No grupo</th></tr></thead><tbody>${ps.map((p) => `<tr><td class="l tit">${celPost(p)}</td><td>${n(p.alcance)}</td><td>${n(p.com_palavra)}</td><td>${n(p.directs)}</td><td>${p.espera_media_s != null ? n(p.espera_media_s) + " s" : "–"}</td><td>${n(p.cadastros)}</td><td class="good">${n(p.superior)}</td><td>${n(p.no_grupo)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function aprendizados() {
+  const C = D.caderno || [];
+  if (!C.length) return `<div class="card"><div class="empty">O caderno ainda está vazio. Cada leitura de postagem (48 horas e 7 dias) grava aqui o que aprendemos.</div></div>`;
+  const porId = Object.fromEntries((D.postagens || []).map((p) => [p.media_id, p]));
+  const card = (c) => {
+    const p = c.media_id ? porId[c.media_id] : null;
+    return `<div class="regra"><h3>${esc(c.titulo)}</h3><span class="st ${esc(c.situacao)}">${esc(c.situacao === "hipotese" ? "hipótese" : c.situacao)}</span><p>${esc(c.texto)}</p>
+      <div class="meta">${new Date(c.data + "T12:00:00").toLocaleDateString("pt-BR")}${c.isca_codigo ? ` · isca <code>${esc(c.isca_codigo)}</code>` : ""}${p ? ` · <a href="${esc(p.permalink)}" target="_blank" rel="noopener">${esc(titulo(p))}</a>` : ""}</div></div>`;
+  };
+  const gerais = C.filter((c) => !c.media_id), posts = C.filter((c) => c.media_id);
+  return `${gerais.length ? `<div class="card"><div class="card-head"><div><h2>Regras e hipóteses gerais</h2><div class="hint">Valem para as próximas postagens. Hipótese vira confirmada ou derrubada quando os números fecharem.</div></div></div><div class="regras">${gerais.map(card).join("")}</div></div>` : ""}
+  ${posts.length ? `<div class="card"><div class="card-head"><div><h2>Por postagem</h2><div class="hint">O que cada postagem analisada ensinou.</div></div></div><div class="regras">${posts.map(card).join("")}</div></div>` : ""}`;
+}
+
+function render() {
+  tabs();
+  if (!D) return;
+  $("app").innerHTML = aba === "postagens" ? postagens() : aba === "iscas" ? iscas() : aba === "aprendizados" ? aprendizados() : placar();
+  if (aba === "postagens") {
+    $("busca").oninput = (e) => { fBusca = e.target.value; const pos = e.target.selectionStart; render(); const b = $("busca"); b.focus(); b.setSelectionRange(pos, pos); };
+    $("seg-tipo").querySelectorAll("button").forEach((b) => b.onclick = () => { fTipo = b.dataset.v; render(); });
+    $("seg-dias").querySelectorAll("button").forEach((b) => b.onclick = () => { fDias = +b.dataset.v; render(); });
+    document.querySelectorAll("th.sortable").forEach((t) => t.onclick = () => { const c = t.dataset.c; ord = { c, d: ord.c === c ? -ord.d : -1 }; render(); });
+  }
+}
+
+async function carregar() {
+  if (!K) { $("app").innerHTML = `<div class="err">Abra o painel pelo endereço completo, com a chave no final.</div>`; return; }
+  try {
+    const r = await fetch(API + "?k=" + encodeURIComponent(K), { cache: "no-store" });
+    const d = await r.json();
+    if (!r.ok || d.error) throw new Error(d.error || "erro " + r.status);
+    D = d;
+    $("clock").textContent = hm(d.generated_at);
+    $("stamp").innerHTML = `métricas coletadas às <b>${hm(d.coletado_em)}</b> (Manaus)<br>iscas e cadastros ao vivo`;
+    render();
+  } catch (e) {
+    if (!D) $("app").innerHTML = `<div class="err">Não consegui carregar o painel (${esc(e.message)}).</div>`;
+  }
+}
+tabs();
+carregar();
+setInterval(carregar, 120000);
+</script>
+</body>
+</html>
