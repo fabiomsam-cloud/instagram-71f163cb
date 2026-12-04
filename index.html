@@ -104,6 +104,26 @@ code{font-size:11.5px;background:var(--surface-2);padding:1px 5px;border-radius:
 .kv2 div{background:var(--surface-2);border-radius:10px;padding:9px 12px}
 .kv2 span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .kv2 b{font-family:var(--disp);font-size:18px}
+/* aba Esteira (04/12/2026): onde está cada postagem com isca, da preparação ao encerramento */
+.kb{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;align-items:stretch}
+.kc{flex:1 1 230px;min-width:210px;max-width:300px;background:var(--surface-2);border-radius:12px;padding:10px 10px 12px}
+.kc .kh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.kc .kh b{font-family:var(--disp);font-size:14px;color:var(--ink)}
+.kc .ks{font-size:11px;color:var(--muted);margin-top:2px;min-height:28px}
+.kc.vazia{flex:0 0 42px;min-width:42px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.kc.vazia .kh{flex-direction:column;align-items:center;gap:8px}
+.kc.vazia .kh span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.kc.vazia .ks{display:none}
+.kd{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:8px;margin-top:8px;font-size:12.5px}
+.kd.erro{border-color:var(--red);box-shadow:0 0 0 2px rgba(220,38,38,.12)}
+.kd img,.kd .semcapa{display:block;width:100%;height:170px;object-fit:cover;object-position:center 35%;border-radius:7px;background:var(--grid)}
+.kd .semcapa{display:flex;align-items:center;justify-content:center;font-size:26px;height:64px}
+.kd .kt{font-weight:700;color:var(--ink);margin-top:7px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kd a.kt{text-decoration:none} .kd a.kt:hover{text-decoration:underline}
+.kd .kq{margin-top:6px;font-size:11.5px;color:var(--ink-2);line-height:1.4}
+.kd .kq b{color:var(--ink)}
+.kd .kn{margin-top:4px;font-size:11px;color:var(--muted)}
+.tag.cmd{background:rgba(194,37,122,.1);color:var(--ig)}
 </style>
 </head>
 <body>
@@ -136,11 +156,47 @@ const titulo = (p) => { const t = String(p.legenda || "").split("\n")[0].trim();
 
 let D = null, aba = localStorage.getItem("ig_aba") || "placar";
 let fTipo = "todas", fDias = 30, fBusca = "", ord = { c: "superior", d: -1 };
-const ABAS = [["placar", "Placar"], ["postagens", "Postagens"], ["iscas", "Iscas"], ["aprendizados", "Aprendizados"]];
+const ABAS = [["placar", "Placar"], ["esteira", "Esteira"], ["postagens", "Postagens"], ["iscas", "Iscas"], ["aprendizados", "Aprendizados"]];
 
 function tabs() {
   $("tabs").innerHTML = ABAS.map(([id, t]) => `<button class="${aba === id ? "on" : ""}" data-a="${id}">${t}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { aba = b.dataset.a; localStorage.setItem("ig_aba", aba); render(); });
+}
+
+const quando = (iso) => { if (!iso) return "–"; const d = new Date(iso), f = (o) => d.toLocaleString("pt-BR", { timeZone: TZ, ...o });
+  return f({ weekday: "short" }).replace(".", "") + " " + f({ day: "2-digit", month: "2-digit" }) + " às " + f({ hour: "2-digit", minute: "2-digit" }).replace(":", "h"); };
+const falta = (iso) => { const m = Math.round((new Date(iso).getTime() - Date.now()) / 60000); if (m <= 0) return "agora"; const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return "em " + (d ? d + " d " : "") + (h ? h + " h" : (d ? "" : m + " min")); };
+const haQuanto = (iso) => { const h = (Date.now() - new Date(iso).getTime()) / 3600000; return h < 1 ? "há menos de 1 h" : h < 48 ? "há " + Math.floor(h) + " h" : "há " + Math.floor(h / 24) + " dias"; };
+
+// Aba Esteira: um cartão por postagem com isca, na etapa em que ela está (igual à esteira do painel do YouTube)
+function esteira() {
+  const I = D.iscas || [], P = (D.postagens || []).filter((p) => p.isca_codigo), A = D.agendadas || [];
+  const iscaDe = Object.fromEntries(I.map((i) => [i.codigo, i]));
+  const tagsDe = (cod) => { const i = iscaDe[cod] || {}; const pal = i.palavra_exibe || (i.palavras || [])[0] || "";
+    return `${i.concurso ? `<span class="tag">${esc(i.concurso)}</span>` : ""}${pal ? `<span class="tag cmd">comenta ${esc(String(pal).toUpperCase())}</span>` : ""}<div class="kn">isca: ${esc(i.nome || cod)}</div>`; };
+  const col = { prep: [], prog: [], h48: [], d7: [], mais: [], fim: [] };
+  I.filter((i) => !i.postagens && !A.some((g) => g.isca_codigo === i.codigo)).forEach((i) => col.prep.push(
+    `<div class="kd"><span class="semcapa">🎣</span><div class="kt">${esc(i.nome)}</div>${tagsDe(i.codigo)}<div class="kq">Página e isca cadastradas. Falta o vídeo aprovado e a data.</div><div class="kn">cadastrada ${haQuanto(i.criada_em)}</div></div>`));
+  A.filter((g) => g.status !== "publicada").forEach((g) => col.prog.push(
+    `<div class="kd ${g.status === "erro" ? "erro" : ""}">${g.capa ? `<img src="${esc(g.capa)}" alt="">` : `<span class="semcapa">🎬</span>`}<div class="kt">${esc(g.titulo || "(sem legenda)")}</div>${tagsDe(g.isca_codigo)}
+      <div class="kq">${g.status === "erro" ? `<b class="bad">Não saiu.</b> ${esc(g.erro || "")}` : `📅 <b>${quando(g.agendada_para)}</b> (Manaus) · ${falta(g.agendada_para)}${g.status !== "agendada" ? " · preparando o vídeo na Meta" : ""}`}</div>
+      <div class="kn">programada ${haQuanto(g.criado_em)} · nº ${g.id}</div></div>`));
+  const noAr = (p) => { const h = (Date.now() - new Date(p.publicada_em).getTime()) / 3600000;
+    const et = !p.isca_ativa ? "fim" : h < 48 ? "h48" : h < 168 ? "d7" : "mais";
+    col[et].push(`<div class="kd">${p.thumb_url ? `<img loading="lazy" src="${esc(p.thumb_url)}" alt="" onerror="this.outerHTML='<span class=semcapa>🎬</span>'">` : `<span class="semcapa">🎬</span>`}
+      <a class="kt" href="${esc(p.permalink || "#")}" target="_blank" rel="noopener">${esc(titulo(p))}</a>${tagsDe(p.isca_codigo)}
+      <div class="kq"><b>${n(p.directs || 0)}</b> directs · <b>${n(p.cadastros || 0)}</b> cadastros · <b class="good">${n(p.superior || 0)}</b> superior · <b>${n(p.no_grupo || 0)}</b> no grupo${p.pendentes ? ` · ${n(p.pendentes)} na fila` : ""}</div>
+      <div class="kn">no ar ${haQuanto(p.publicada_em)} · publicada ${dh(p.publicada_em)}</div></div>`); };
+  P.forEach(noAr);
+  // programada que acabou de sair e ainda não entrou na coleta de hora em hora
+  A.filter((g) => g.status === "publicada" && !P.some((p) => p.media_id === g.media_id)).forEach((g) => col.h48.push(
+    `<div class="kd">${g.capa ? `<img src="${esc(g.capa)}" alt="">` : `<span class="semcapa">🎬</span>`}<a class="kt" href="${esc(g.permalink || "#")}" target="_blank" rel="noopener">${esc(g.titulo || "")}</a>${tagsDe(g.isca_codigo)}
+      <div class="kq">Acabou de sair. Os números entram na próxima coleta.</div><div class="kn">no ar ${haQuanto(g.publicada_em)}</div></div>`));
+  const COLS = [["prep", "Em preparação", "isca criada, sem vídeo ou data"], ["prog", "Programado", "sai sozinho na hora marcada"], ["h48", "No ar · primeiras 48 h", "captando; leitura de 48 h a caminho"],
+    ["d7", "No ar · até 7 dias", "leitura de 7 dias a caminho"], ["mais", "No ar · mais de 7 dias", "a isca segue respondendo"], ["fim", "Encerrado", "isca desativada"]];
+  return `<div class="card"><div class="card-head"><div><h2>Onde está cada postagem com isca</h2>
+    <div class="hint">Um cartão por postagem, na etapa em que ela está. Cada cartão mostra o comando do vídeo e a isca que ele entrega. O painel só mostra: para programar, mudar o horário ou cancelar, peça na conversa.</div></div></div>
+    <div class="kb">${COLS.map(([k, t, sub]) => `<div class="kc ${col[k].length ? "" : "vazia"}"><div class="kh"><span>${t}</span><b>${col[k].length}</b></div><div class="ks">${sub}</div>${col[k].join("")}</div>`).join("")}</div></div>`;
 }
 
 function somaIscas(ps) {
@@ -172,6 +228,12 @@ function alertas() {
     else if (dr != null && dr < 15) a.push([dr < 5 ? "bad" : "warn", "🔑", `<b>A chave de envio do Instagram vence em ${n(dr)} dia(s)</b> (${dh(ch.expira_em)}) e a renovação automática não aconteceu.` + RISCO + COMO]);
     else if (ch.renovacao_erro) a.push(["warn", "🔑", `<b>A renovação automática da chave de envio falhou</b> às ${dh(ch.renovacao_erro_em)} (${esc(ch.renovacao_erro)}). A chave ainda vale por ${n(dr)} dia(s) e a renovação é tentada de novo a cada hora.` + RISCO + COMO]);
   }
+  const AG = (D.agendadas || []).filter((g) => g.status !== "publicada");
+  AG.filter((g) => g.status === "erro").forEach((g) => a.push(["bad", "📅", `<b>A postagem programada para ${quando(g.agendada_para)} não saiu:</b> ${esc(g.erro || "erro sem detalhe")}. “${esc(g.titulo || "")}”. Peça na conversa para programar de novo.`]));
+  AG.filter((g) => g.status === "publicando" && minAtras(g.agendada_para) > 5).forEach((g) => a.push(["warn", "📅", `<b>Uma postagem programada ficou presa na hora de publicar</b> (${quando(g.agendada_para)}). Confira no Instagram se ela saiu.`]));
+  const pend = AG.filter((g) => ["agendada", "preparando"].includes(g.status));
+  if (pend.length && (!m.ligado || m.simular)) a.push(["warn", "📅", `<b>Há ${pend.length} postagem(ns) programada(s) e o motor está ${m.ligado ? "em simulação" : "desligado"}.</b> A postagem sai na hora, mas ninguém recebe o direct enquanto ele estiver assim.`]);
+  pend.filter((g) => new Date(g.agendada_para).getTime() - Date.now() < 86400000).forEach((g) => a.push(["info", "📅", `<b>Sai ${quando(g.agendada_para)}:</b> “${esc(g.titulo || "")}”. Publica sozinha na hora marcada.`]));
   if (s.erros) a.push(["bad", "✉️", `<b>${n(s.erros)} direct(s) com erro definitivo.</b> Essas pessoas comentaram a palavra e não receberam.`]);
   if (s.pendentes > 20) a.push(["warn", "⏳", `<b>${n(s.pendentes)} directs na fila.</b> O motor envia até ${n(m.max_por_tick)} por minuto.`]);
   ativas.forEach((p) => {
@@ -316,7 +378,7 @@ function aprendizados() {
 function render() {
   tabs();
   if (!D) return;
-  $("app").innerHTML = aba === "postagens" ? postagens() : aba === "iscas" ? iscas() : aba === "aprendizados" ? aprendizados() : placar();
+  $("app").innerHTML = aba === "esteira" ? esteira() : aba === "postagens" ? postagens() : aba === "iscas" ? iscas() : aba === "aprendizados" ? aprendizados() : placar();
   if (aba === "postagens") {
     $("busca").oninput = (e) => { fBusca = e.target.value; const pos = e.target.selectionStart; render(); const b = $("busca"); b.focus(); b.setSelectionRange(pos, pos); };
     $("seg-tipo").querySelectorAll("button").forEach((b) => b.onclick = () => { fTipo = b.dataset.v; render(); });
